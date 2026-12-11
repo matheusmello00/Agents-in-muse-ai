@@ -1,4 +1,4 @@
-# Agents Muse — Automation Skills by Matheus Mello
+# Agents in Muse AI — Automation Skills and Workflow by Matheus Mello
 
 A collection of agent skills I designed and run in production with [Muse](https://muse.ai), Meta's personal AI agent. Each skill is a reusable playbook that turns a recurring, error-prone workflow into a gated, auditable automation — the agent prepares everything, and I keep control of every consequential step.
 
