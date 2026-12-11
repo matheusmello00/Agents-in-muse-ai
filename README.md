@@ -20,8 +20,8 @@ Every skill in this repository follows the same principles:
 | Skill | What it does | Language |
 | --- | --- | --- |
 | [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Recurring professional-network outreach with verified links, preview-before-send, and standing batch authorizations | English |
-| [`linkedin_aceitacoes_agradecimentos`](skills/linkedin_aceitacoes_agradecimentos/SKILL.md) | LinkedIn acceptance sweeps: evidence-based classification, mandatory preview, revalidation at send time | Português |
-| [`candidatura_email_cv_adaptado`](skills/candidatura_email_cv_adaptado/SKILL.md) | Job applications by email: recruiter+ATS evaluation, honest CV tailoring, two approval gates before sending | Português |
+| [`linkedin_network_growth`](skills/linkedin_network_growth/SKILL.md) | Grow your LinkedIn network: acceptance sweeps with evidence-based classification, mandatory preview, revalidation at send time | Português |
+| [`job_application_tailored_cv`](skills/job_application_tailored_cv/SKILL.md) | Job applications by email: recruiter+ATS evaluation, honest CV tailoring, two approval gates before sending | Português |
 | [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Price/stock verification gate: buyability, stock scope, exact variant, and true total before calling anything a deal | English |
 
 Each skill folder contains a `SKILL.md` (the playbook the agent follows) and a `skill.yaml` (metadata: name, title, description, category).
@@ -55,9 +55,9 @@ flowchart TD
     J --> L
 ```
 
-## 2. LinkedIn — Aceitações e Agradecimentos
+## 2. LinkedIn Network Growth — Acceptances and Thank-Yous
 
-The acceptance side of a LinkedIn network build: detect who accepted an invitation, classify them, and send the approved thank-you message — only after a mandatory preview.
+Grow your LinkedIn network in a controlled way, for any target market or region: detect who accepted an invitation, classify them from their opened profile, and send the approved thank-you message — only after a mandatory preview. You define the audience (recruiters, peers in your field, consultancies, people in your target city); the skill enforces the gates.
 
 **Workflow**
 
@@ -86,7 +86,7 @@ flowchart TD
     O --> P[Update register, sync dashboard, report]
 ```
 
-## 3. Candidatura por Email com CV Adaptado
+## 3. Job Application by Email with a Tailored CV
 
 Job applications by email with a two-gate approval workflow: the agent evaluates and tailors, I approve the CV, then approve the exact email, and only then does anything get sent.
 
@@ -95,9 +95,9 @@ Job applications by email with a two-gate approval workflow: the agent evaluates
 1. **Read the vacancy** — extract company, role, requirements, language, deadline, and the application email. Never guess requirements or recipients; if no email is shown, ask.
 2. **Evaluate as recruiter + ATS** — knockout filters first (eligibility, language, experience, mandatory certifications), then a 100-point score with a requirement→evidence table and gaps classified as fatal / bridgeable / cosmetic. Below 50 or a failed knockout stops the flow.
 3. **Tailor honestly** — adapt the right base CV using only real evidence; mirror vacancy terms with truthful synonyms; never invent metrics, tools, or dates. Generate an ATS-safe PDF (single column, standard headings, ≤2 pages) and run a text-extraction test.
-4. **Gate 1 — CV approval** — present the PDF with before/after scores, changes, gaps, and risks. The approved PDF is uploaded to Google Drive and verified by listing.
+4. **Gate 1 — CV approval** — present the PDF with before/after scores, changes, gaps, and risks. The approved PDF is uploaded to your cloud storage (e.g. Google Drive) and verified by listing.
 5. **Gate 2 — email approval** — draft a short email (~120 words) with the vacancy title in the subject, 2–3 evidence points, and signature links as full URLs. Show the complete email; any change after approval requires re-approval.
-6. **Send and register** — duplicate check first, send via Outlook only after Gate 2, register the send, sync the applications dashboard, and confirm honestly (send confirmation proves dispatch, not delivery).
+6. **Send and register** — duplicate check first, send via your email provider only after Gate 2, register the send, sync the applications dashboard, and confirm honestly (send confirmation proves dispatch, not delivery).
 
 ```mermaid
 flowchart TD
@@ -108,10 +108,10 @@ flowchart TD
     D -->|No| F[Tailor CV with real evidence only]
     F --> G[Generate PDF + ATS extraction test]
     G --> H[Gate 1: user approves CV]
-    H --> I[Upload approved PDF to Drive, verify]
+    H --> I[Upload approved PDF to cloud storage, verify]
     I --> J[Draft email ~120 words]
     J --> K[Gate 2: user approves exact email]
-    K --> L[Duplicate check, then send via Outlook]
+    K --> L[Duplicate check, then send by email]
     L --> M[Register send + sync dashboard + confirm]
 ```
 
@@ -142,11 +142,20 @@ flowchart TD
 
 ---
 
-## How these skills are used
+## Use these skills in your own Muse
 
-Each skill is loaded by the agent when a matching task starts. Scheduled automations (daily sweeps, weekly batches, price watches) reference the skill so every run follows the same gates, registers, and reporting rules — behavior stays consistent across runs, and the register carries state between them.
+Each skill is a self-contained folder (`SKILL.md` + `skill.yaml`). Installing one takes a couple of minutes:
 
-The skills are intentionally personal-workflow specific (my registers, my templates, my approval gates), but the patterns — link verification, preview-before-send, two-gate approvals, buyability checks — transfer to any agent automation that touches other people or money.
+1. **Clone this repository**
+   ```bash
+   git clone https://github.com/matheusmello00/Agents-muse.git
+   ```
+2. **Add the skill folder to your Muse.** Either copy the folder into your Muse custom-skills directory (`~/workspace/custom-skills/<skill-name>/`), or simply send your Muse the link to the skill's `SKILL.md` and ask: *"Save this as a custom skill for me."* Muse will store it and load it whenever a matching task starts.
+3. **Create your own working files.** The skills reference a register (one row per person/application/product, with explicit states) and, where relevant, an approved message script. Ask your Muse to create both from the skill's description, with your audience, your templates, and your approval rules.
+4. **Connect what the skill needs** — for example your email provider for job applications, or your signed-in LinkedIn session in the Muse browser for network growth.
+5. **Run it with the gates on.** Start with a small pilot batch, review the preview, approve explicitly, and only then let it send. Scheduled runs (daily sweeps, weekly batches, price watches) reference the same skill, so every run follows the same gates and the register carries state between runs.
+
+The patterns — link verification, preview-before-send, two-gate approvals, buyability checks — transfer to any agent automation that touches other people or money. Adapt the audience, templates, and thresholds to your context; keep the gates.
 
 ## About
 

@@ -1,0 +1,4 @@
+name: "linkedin_network_growth"
+title: "LinkedIn Network Growth — Acceptances and Thank-Yous"
+description: "Sweep LinkedIn invitation acceptances, classify each new connection as recruiter, peer or ambiguous only from the opened profile (with recorded evidence), compose approved literal thank-you messages with a mandatory preview, revalidate the classification at send time, and send only after the user's recorded approval, updating the register and dashboard."
+category: "Work and knowledge"

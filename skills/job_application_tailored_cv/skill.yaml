@@ -1,0 +1,4 @@
+name: "job_application_tailored_cv"
+title: "Job Application by Email with Tailored CV"
+description: "Evaluate a vacancy as a recruiter and ATS, tailor the CV honestly, store the approved PDF in cloud storage, and send the application by email only after two user approvals."
+category: "Work and knowledge"
