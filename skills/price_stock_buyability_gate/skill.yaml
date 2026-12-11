@@ -1,0 +1,6 @@
+name: price_stock_buyability_gate
+title: Price and Stock Buyability Gate
+description: Verify buyability, stock scope, exact variant and true total cost before presenting a price or stock result as an actionable deal.
+category: Shopping
+amends:
+  skill: live_page_checks

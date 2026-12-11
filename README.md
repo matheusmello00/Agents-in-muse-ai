@@ -1,0 +1,161 @@
+# Agents Muse — Automation Skills by Matheus Mello
+
+A collection of agent skills I designed and run in production with [Muse](https://muse.ai), Meta's personal AI agent. Each skill is a reusable playbook that turns a recurring, error-prone workflow into a gated, auditable automation — the agent prepares everything, and I keep control of every consequential step.
+
+These skills power real automations in my daily life: a professional-network build on LinkedIn, job applications with tailored CVs, and price monitoring for purchases. They were born from real failures — invalid profile links, a message sent with invented wording, a "deal" that turned out not to be buyable — and each one encodes the fix as a permanent rule.
+
+## Design principles
+
+Every skill in this repository follows the same principles:
+
+1. **Human gates on consequential actions.** Nothing is sent, applied to, or bought without my recorded approval of the exact content.
+2. **A register is the state machine.** Every person, application, or product has one explicit state, moved only when the defining action actually happened, with evidence and a timestamp.
+3. **Verify, then persist.** A fact checked but not saved counts as unverified. Final URLs, prices, and classifications are stored with their source and check time.
+4. **Literal execution.** Approved templates are sent character-for-character, with only the substitutions the script names. Ambiguous cases are flagged, never decided silently.
+5. **Stop cleanly.** Platform limits, warnings, or login blocks stop the run immediately and produce an exact partial report — never a workaround.
+6. **Send once, confirm visibly.** Uncertain outcomes are reconciled against the conversation/register before any resend, so nobody ever receives a duplicate.
+
+## Skills
+
+| Skill | What it does | Language |
+| --- | --- | --- |
+| [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Recurring professional-network outreach with verified links, preview-before-send, and standing batch authorizations | English |
+| [`linkedin_aceitacoes_agradecimentos`](skills/linkedin_aceitacoes_agradecimentos/SKILL.md) | LinkedIn acceptance sweeps: evidence-based classification, mandatory preview, revalidation at send time | Português |
+| [`candidatura_email_cv_adaptado`](skills/candidatura_email_cv_adaptado/SKILL.md) | Job applications by email: recruiter+ATS evaluation, honest CV tailoring, two approval gates before sending | Português |
+| [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Price/stock verification gate: buyability, stock scope, exact variant, and true total before calling anything a deal | English |
+
+Each skill folder contains a `SKILL.md` (the playbook the agent follows) and a `skill.yaml` (metadata: name, title, description, category).
+
+---
+
+## 1. Gated Network Outreach
+
+Runs recurring outreach sweeps on professional networks (LinkedIn) without ever sending the wrong message to the wrong person.
+
+**Workflow**
+
+1. **Verify and save every link** — open the profile, confirm displayed name/role, copy the final address-bar URL after redirects, reopen it to confirm the same person, and save it with source and timestamp. Unopened search-result hrefs and guessed slugs are never used.
+2. **Register as state machine** — one row per person (`candidate → verified → awaiting approval → approved → sent / blocked`). Absence of a sent marker never means "sendable".
+3. **Preview before send** — scheduled sweeps verify, compose the exact messages from the approved script, and report examples for approval. Invite batches may run under a *standing recorded authorization* naming criteria, batch size, and note policy.
+4. **Send exactly once** — compare against the script character-for-character, count pendings before/after, stop immediately on any platform limit, and report sent / awaiting / blocked separately.
+
+```mermaid
+flowchart TD
+    A[Find candidate] --> B[Open profile and verify name + role]
+    B --> C[Copy final URL, reopen to confirm]
+    C --> D[Save to register with evidence]
+    D --> E{Standing batch authorization covers this person?}
+    E -->|Yes, invite batch| F[Send invite during verification visit]
+    E -->|No, message send| G[Compose literal message, add to awaiting-approval list]
+    G --> H[Preview with examples]
+    H --> I{Recorded approval?}
+    I -->|Yes| J[Revalidate and send once]
+    I -->|No| K[Leave untouched for next run]
+    F --> L[Update register + report counts]
+    J --> L
+```
+
+## 2. LinkedIn — Aceitações e Agradecimentos
+
+The acceptance side of a LinkedIn network build: detect who accepted an invitation, classify them, and send the approved thank-you message — only after a mandatory preview.
+
+**Workflow**
+
+1. **Verify acceptances** — confirm 1st-degree connections against the register; open each new profile and save final URL, headline, role, company, and verification time. People outside the register are flagged, never messaged automatically.
+2. **Classify from the opened profile only** — Recruiter (clear recruiting role), Peer (product/agility/delivery), or Ambiguous (consultancy management, unclear HR, compound names). No opened profile means no classification and no language assigned.
+3. **Mandatory preview** — compose each message character-for-character from the approved script (only the first-name substitution), show examples, the full recipient list with classification evidence, and flag ambiguous cases.
+4. **Send with revalidation** — after recorded approval, reopen each profile and re-check classification against the displayed headline; divergences are held, not sent. Compose with Shift+Enter line breaks, compare against the template, send once, confirm visibly.
+5. **Register, sync, report** — update states, sync the dashboard, and report exactly what was sent, held, or left awaiting approval. Monthly: withdraw invites pending over 4 weeks.
+
+```mermaid
+flowchart TD
+    A[Sweep: check invitations] --> B{Accepted and in register?}
+    B -->|No| C[Flag for user decision, send nothing]
+    B -->|Yes| D[Open profile, save evidence]
+    D --> E{Profile opened?}
+    E -->|No| F[Ambiguous on hold, no language]
+    E -->|Yes| G[Classify: Recruiter / Peer / Ambiguous]
+    G --> H[Compose literal message from script]
+    H --> I[Preview: examples + evidence + flags]
+    I --> J{Recorded approval?}
+    J -->|No| K[Awaiting-approval list carries to next run]
+    J -->|Yes| L[Reopen profile, revalidate classification]
+    L --> M{Classification still matches?}
+    M -->|No| N[Hold person, report divergence]
+    M -->|Yes| O[Send once, confirm in conversation]
+    O --> P[Update register, sync dashboard, report]
+```
+
+## 3. Candidatura por Email com CV Adaptado
+
+Job applications by email with a two-gate approval workflow: the agent evaluates and tailors, I approve the CV, then approve the exact email, and only then does anything get sent.
+
+**Workflow**
+
+1. **Read the vacancy** — extract company, role, requirements, language, deadline, and the application email. Never guess requirements or recipients; if no email is shown, ask.
+2. **Evaluate as recruiter + ATS** — knockout filters first (eligibility, language, experience, mandatory certifications), then a 100-point score with a requirement→evidence table and gaps classified as fatal / bridgeable / cosmetic. Below 50 or a failed knockout stops the flow.
+3. **Tailor honestly** — adapt the right base CV using only real evidence; mirror vacancy terms with truthful synonyms; never invent metrics, tools, or dates. Generate an ATS-safe PDF (single column, standard headings, ≤2 pages) and run a text-extraction test.
+4. **Gate 1 — CV approval** — present the PDF with before/after scores, changes, gaps, and risks. The approved PDF is uploaded to Google Drive and verified by listing.
+5. **Gate 2 — email approval** — draft a short email (~120 words) with the vacancy title in the subject, 2–3 evidence points, and signature links as full URLs. Show the complete email; any change after approval requires re-approval.
+6. **Send and register** — duplicate check first, send via Outlook only after Gate 2, register the send, sync the applications dashboard, and confirm honestly (send confirmation proves dispatch, not delivery).
+
+```mermaid
+flowchart TD
+    A[Vacancy: photo, text, or link] --> B[Read in full, extract requirements + email]
+    B --> C[Recruiter + ATS evaluation]
+    C --> D{Knockout failed or score < 50?}
+    D -->|Yes| E[Stop and report]
+    D -->|No| F[Tailor CV with real evidence only]
+    F --> G[Generate PDF + ATS extraction test]
+    G --> H[Gate 1: user approves CV]
+    H --> I[Upload approved PDF to Drive, verify]
+    I --> J[Draft email ~120 words]
+    J --> K[Gate 2: user approves exact email]
+    K --> L[Duplicate check, then send via Outlook]
+    L --> M[Register send + sync dashboard + confirm]
+```
+
+## 4. Price and Stock Buyability Gate
+
+A verification gate for shopping research and price watches: a stated price or "in stock" label is a lead, not a deal, until every check passes in the same pass.
+
+**Workflow**
+
+1. **Verify buyability** — confirm a live purchase path (add to cart, buy online, reserve, named in-store route). A "notify me" button means *not buyable online*.
+2. **State stock scope exactly** — online, delivery, and each named physical store are reported separately; stock at one store is never generalized.
+3. **Confirm the exact variant** — model, condition, pack contents, and market requirements (OS included, keyboard layout, compatibility) against every deciding requirement.
+4. **Compute the true total** — price plus any required item not in the box (charger, adapter) and shipping/fees; compare against the budget showing both headline and true total.
+5. **Present verified vs. unconfirmed separately** — "verified deal" language only when buyability, stock scope, price, variant, and true total were all confirmed together, with the check timestamp. Anything missing a gate item is labeled a lead with the concrete next step. Later corrections are sent promptly, naming the earlier claim.
+
+```mermaid
+flowchart TD
+    A[Price or stock lead] --> B{Live purchase path?}
+    B -->|No| C[Lead only: not buyable online]
+    B -->|Yes| D[State exact stock scope]
+    D --> E{Exact variant + market requirements confirmed?}
+    E -->|No| F[Unconfirmed: name the missing check]
+    E -->|Yes| G[Compute true total incl. missing items]
+    G --> H{True total within budget?}
+    H -->|No| I[Report true total, not a deal]
+    H -->|Yes| J[Verified deal: price, scope, total, check time]
+```
+
+---
+
+## How these skills are used
+
+Each skill is loaded by the agent when a matching task starts. Scheduled automations (daily sweeps, weekly batches, price watches) reference the skill so every run follows the same gates, registers, and reporting rules — behavior stays consistent across runs, and the register carries state between them.
+
+The skills are intentionally personal-workflow specific (my registers, my templates, my approval gates), but the patterns — link verification, preview-before-send, two-gate approvals, buyability checks — transfer to any agent automation that touches other people or money.
+
+## About
+
+**Matheus Mello** — Senior Product Manager & Agile Coach, 19+ years across product, agile transformation, and IT delivery (payments, AI adoption, large-scale agile governance).
+
+- LinkedIn: [linkedin.com/in/matheusmello00](https://www.linkedin.com/in/matheusmello00)
+- Portfolio: [matheusmello.lovable.app](https://matheusmello.lovable.app)
+- GitHub: [@matheusmello00](https://github.com/matheusmello00)
+
+## License
+
+MIT — see [LICENSE](LICENSE). The workflow patterns are free to reuse; the personal templates and registers referenced by the skills are not included.
