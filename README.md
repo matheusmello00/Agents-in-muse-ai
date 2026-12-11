@@ -17,12 +17,12 @@ Every skill in this repository follows the same principles:
 
 ## Skills
 
-| Skill | What it does | Language |
+| Skill | What it does | App |
 | --- | --- | --- |
-| [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Recurring professional-network outreach with verified links, preview-before-send, and standing batch authorizations | English |
-| [`linkedin_network_growth`](skills/linkedin_network_growth/SKILL.md) | Grow your LinkedIn network: acceptance sweeps with evidence-based classification, mandatory preview, revalidation at send time | Português |
-| [`job_application_tailored_cv`](skills/job_application_tailored_cv/SKILL.md) | Job applications by email: recruiter+ATS evaluation, honest CV tailoring, two approval gates before sending | Português |
-| [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Price/stock verification gate: buyability, stock scope, exact variant, and true total before calling anything a deal | English |
+| [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Recurring professional-network outreach with verified links, preview-before-send, and standing batch authorizations | LinkedIn |
+| [`linkedin_network_growth`](skills/linkedin_network_growth/SKILL.md) | Grow your LinkedIn network: acceptance sweeps with evidence-based classification, mandatory preview, revalidation at send time | LinkedIn |
+| [`job_application_tailored_cv`](skills/job_application_tailored_cv/SKILL.md) | Job applications by email: recruiter+ATS evaluation, honest CV tailoring, two approval gates before sending | E-mail |
+| [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Price/stock verification gate: buyability, stock scope, exact variant, and true total before calling anything a deal | Muse |
 
 Each skill folder contains a `SKILL.md` (the playbook the agent follows) and a `skill.yaml` (metadata: name, title, description, category).
 
