@@ -1,4 +1,0 @@
-name: "linkedin_aceitacoes_agradecimentos"
-title: "LinkedIn — aceitações e agradecimentos"
-description: "Varre aceitações de convites da rede LinkedIn, classifica cada nova conexão como recrutador, par ou ambígua apenas a partir do perfil aberto (com evidência registada), compõe os agradecimentos literais aprovados com prévia obrigatória, revalida a classificação no envio e envia só após aprovação registada do utilizador, atualizando o registo e o dashboard."
-category: "Work and knowledge"
