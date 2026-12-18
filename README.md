@@ -1,21 +1,24 @@
-# Agents in Muse AI — Automation Skills and Workflow by Matheus Mello
+<div align="center">
 
-A collection of agent skills I designed and run in production with [Muse](https://muse.ai), Meta's personal AI agent. Each skill is a reusable playbook that turns a recurring, error-prone workflow into a gated, auditable automation — the agent prepares everything, and I keep control of every consequential step.
+**🌐 English** · [Português](README.pt.md) · [Español](README.es.md)
+
+<img src="assets/banner-en.svg" alt="Agents in Muse AI — Matheus Mello" width="100%">
+
+*Agent skills I designed and run in production with Muse: reusable playbooks that turn recurring, error-prone workflows into gated, auditable automations — the agent prepares everything, and I keep control of every consequential step.*
+
+<a href="https://www.linkedin.com/in/matheusmello00/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+<a href="mailto:m.mello00@outlook.com"><img src="https://img.shields.io/badge/Email-Say%20hello-6D1A36?style=for-the-badge&logo=microsoftoutlook&logoColor=white" alt="Email"></a>
+<a href="https://wa.me/351920102358"><img src="https://img.shields.io/badge/WhatsApp-Chat-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp"></a>
+
+<img src="https://img.shields.io/github/stars/matheusmello00/Agents-in-muse-ai?label=Stars&style=flat-square&color=6B7B3A" alt="Stars">
+
+</div>
+
+---
+
+## 🧭 Start with the automation you need
 
 These skills power real automations in my daily life: a professional-network build on LinkedIn, job applications with tailored CVs, and price monitoring for purchases. They were born from real failures — invalid profile links, a message sent with invented wording, a "deal" that turned out not to be buyable — and each one encodes the fix as a permanent rule.
-
-## Design principles
-
-Every skill in this repository follows the same principles:
-
-1. **Human gates on consequential actions.** Nothing is sent, applied to, or bought without my recorded approval of the exact content.
-2. **A register is the state machine.** Every person, application, or product has one explicit state, moved only when the defining action actually happened, with evidence and a timestamp.
-3. **Verify, then persist.** A fact checked but not saved counts as unverified. Final URLs, prices, and classifications are stored with their source and check time.
-4. **Literal execution.** Approved templates are sent character-for-character, with only the substitutions the script names. Ambiguous cases are flagged, never decided silently.
-5. **Stop cleanly.** Platform limits, warnings, or login blocks stop the run immediately and produce an exact partial report — never a workaround.
-6. **Send once, confirm visibly.** Uncertain outcomes are reconciled against the conversation/register before any resend, so nobody ever receives a duplicate.
-
-## Skills
 
 | Skill | What it does | App |
 | --- | --- | --- |
@@ -26,9 +29,20 @@ Every skill in this repository follows the same principles:
 
 Each skill folder contains a `SKILL.md` (the playbook the agent follows) and a `skill.yaml` (metadata: name, title, description, category).
 
----
+## 🧱 Design principles
 
-## 1. Gated Network Outreach
+Every skill in this repository follows the same principles:
+
+1. **Human gates on consequential actions.** Nothing is sent, applied to, or bought without my recorded approval of the exact content.
+2. **A register is the state machine.** Every person, application, or product has one explicit state, moved only when the defining action actually happened, with evidence and a timestamp.
+3. **Verify, then persist.** A fact checked but not saved counts as unverified. Final URLs, prices, and classifications are stored with their source and check time.
+4. **Literal execution.** Approved templates are sent character-for-character, with only the substitutions the script names. Ambiguous cases are flagged, never decided silently.
+5. **Stop cleanly.** Platform limits, warnings, or login blocks stop the run immediately and produce an exact partial report — never a workaround.
+6. **Send once, confirm visibly.** Uncertain outcomes are reconciled against the conversation/register before any resend, so nobody ever receives a duplicate.
+
+## 🛠️ The skills in detail
+
+### 1. Gated Network Outreach
 
 Runs recurring outreach sweeps on professional networks (LinkedIn) without ever sending the wrong message to the wrong person.
 
@@ -55,7 +69,7 @@ flowchart TD
     J --> L
 ```
 
-## 2. LinkedIn Network Growth — Acceptances and Thank-Yous
+### 2. LinkedIn Network Growth — Acceptances and Thank-Yous
 
 Grow your LinkedIn network in a controlled way, for any target market or region: detect who accepted an invitation, classify them from their opened profile, and send the approved thank-you message — only after a mandatory preview. You define the audience (recruiters, peers in your field, consultancies, people in your target city); the skill enforces the gates.
 
@@ -86,7 +100,7 @@ flowchart TD
     O --> P[Update register, sync dashboard, report]
 ```
 
-## 3. Job Application by Email with a Tailored CV
+### 3. Job Application by Email with a Tailored CV
 
 Job applications by email with a two-gate approval workflow: the agent evaluates and tailors, I approve the CV, then approve the exact email, and only then does anything get sent.
 
@@ -115,7 +129,7 @@ flowchart TD
     L --> M[Register send + sync dashboard + confirm]
 ```
 
-## 4. Price and Stock Buyability Gate
+### 4. Price and Stock Buyability Gate
 
 A verification gate for shopping research and price watches: a stated price or "in stock" label is a lead, not a deal, until every check passes in the same pass.
 
@@ -140,15 +154,17 @@ flowchart TD
     H -->|Yes| J[Verified deal: price, scope, total, check time]
 ```
 
----
+## 🔌 Works with
 
-## Use these skills in your own Muse
+[Muse](https://muse.ai), Meta's personal AI agent. Each skill runs with the connections its workflow needs — for example your email provider for job applications, or your signed-in LinkedIn session in the Muse browser for network growth. The skills are plain Markdown playbooks: no API key or external service is needed to read them.
+
+## 📦 Use these skills in your own Muse
 
 Each skill is a self-contained folder (`SKILL.md` + `skill.yaml`). Installing one takes a couple of minutes:
 
 1. **Clone this repository**
    ```bash
-   git clone https://github.com/matheusmello00/Agents-muse.git
+   git clone https://github.com/matheusmello00/Agents-in-muse-ai.git
    ```
 2. **Add the skill folder to your Muse.** Either copy the folder into your Muse custom-skills directory (`~/workspace/custom-skills/<skill-name>/`), or simply send your Muse the link to the skill's `SKILL.md` and ask: *"Save this as a custom skill for me."* Muse will store it and load it whenever a matching task starts.
 3. **Create your own working files.** The skills reference a register (one row per person/application/product, with explicit states) and, where relevant, an approved message script. Ask your Muse to create both from the skill's description, with your audience, your templates, and your approval rules.
@@ -157,14 +173,10 @@ Each skill is a self-contained folder (`SKILL.md` + `skill.yaml`). Installing on
 
 The patterns — link verification, preview-before-send, two-gate approvals, buyability checks — transfer to any agent automation that touches other people or money. Adapt the audience, templates, and thresholds to your context; keep the gates.
 
-## About
+## 👤 Author
 
-**Matheus Mello** — Senior Product Manager & Agile Coach, 19+ years across product, agile transformation, and IT delivery (payments, AI adoption, large-scale agile governance).
+Built by [Matheus Mello](https://github.com/matheusmello00) — Senior Product Manager & Agile Coach, 19+ years across product, agile transformation, and IT delivery (payments, AI adoption, large-scale agile governance).
 
 - LinkedIn: [linkedin.com/in/matheusmello00](https://www.linkedin.com/in/matheusmello00)
 - Portfolio: [matheusmello.lovable.app](https://matheusmello.lovable.app)
 - GitHub: [@matheusmello00](https://github.com/matheusmello00)
-
-## License
-
-MIT — see [LICENSE](LICENSE). The workflow patterns are free to reuse; the personal templates and registers referenced by the skills are not included.
