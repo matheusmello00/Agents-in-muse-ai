@@ -18,16 +18,16 @@
 
 ## 🧭 Empieza por la automatización que necesitas
 
-Estas skills alimentan automatizaciones reales en mi día a día: construcción de red profesional en LinkedIn, candidaturas a vacantes con CV adaptados y monitoreo de precios para compras. Nacieron de fallos reales — enlaces de perfil inválidos, un mensaje enviado con texto inventado, una "oferta" que no era comprable — y cada una codifica la corrección como regla permanente.
+Estas skills alimentan automatizaciones reales en mi día a día: candidaturas a vacantes con CV adaptados y monitoreo de precios para compras. Nacieron de fallos reales — enlaces de perfil inválidos, un mensaje enviado con texto inventado, una "oferta" que no era comprable — y cada una codifica la corrección como regla permanente.
 
 | Skill | Qué hace | App |
 | --- | --- | --- |
-| [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Outreach recurrente en red profesional con enlaces verificados, vista previa antes del envío y autorizaciones permanentes de lote | LinkedIn |
-| [`linkedin_network_growth`](skills/linkedin_network_growth/SKILL.md) | Haz crecer tu red en LinkedIn: barridos de aceptaciones con clasificación basada en evidencia, vista previa obligatoria, revalidación al enviar | LinkedIn |
 | [`job_application_tailored_cv`](skills/job_application_tailored_cv/SKILL.md) | Candidaturas por correo: evaluación reclutador+ATS, adaptación honesta del CV, dos gates de aprobación antes del envío | Correo |
 | [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Gate de verificación de precio/stock: comprable, alcance de stock, variante exacta y total real antes de llamar algo oferta | Muse |
 
 Cada carpeta de skill contiene un `SKILL.md` (el playbook que sigue el agente) y un `skill.yaml` (metadatos: nombre, título, descripción, categoría).
+
+> **¿Buscas las automatizaciones de LinkedIn?** Crecimiento de red, agradecimientos tras aceptación, saludos de ocasión, monitor de empleo, contenido semanal y auditoría de perfil se mudaron a su propio repositorio, como automatizaciones completas con skills integradas que también se ejecutan en Manus, Grok Bot, Claude, Gemini y más: **[Linkedin-automations](https://github.com/matheusmello00/Linkedin-automations)**.
 
 ## 🧱 Principios de diseño
 
@@ -42,65 +42,7 @@ Toda skill de este repositorio sigue los mismos principios:
 
 ## 🛠️ Las skills en detalle
 
-### 1. Gated Network Outreach
-
-Ejecuta barridos recurrentes de outreach en redes profesionales (LinkedIn) sin enviar nunca el mensaje equivocado a la persona equivocada.
-
-**Flujo**
-
-1. **Verificar y guardar cada enlace** — abrir el perfil, confirmar nombre/rol mostrados, copiar la URL final de la barra de direcciones tras las redirecciones, reabrirla para confirmar a la misma persona y guardarla con fuente y timestamp. Los hrefs de resultados de búsqueda sin abrir y los slugs adivinados nunca se usan.
-2. **Registro como máquina de estados** — una fila por persona (`candidate → verified → awaiting approval → approved → sent / blocked`). La ausencia de un marcador de enviado nunca significa "enviable".
-3. **Vista previa antes del envío** — los barridos programados verifican, componen los mensajes exactos desde el script aprobado e informan ejemplos para aprobación. Los lotes de invitaciones pueden ejecutarse bajo una *autorización permanente registrada* que nombra criterios, tamaño del lote y política de nota.
-4. **Enviar exactamente una vez** — comparar contra el script carácter por carácter, contar pendientes antes/después, parar de inmediato ante cualquier límite de la plataforma e informar enviados / en espera / bloqueados por separado.
-
-```mermaid
-flowchart TD
-    A[Encontrar candidato] --> B[Abrir perfil y verificar nombre + rol]
-    B --> C[Copiar URL final, reabrir para confirmar]
-    C --> D[Guardar en el registro con evidencia]
-    D --> E{¿La autorización permanente de lote cubre a esta persona?}
-    E -->|Sí, lote de invitaciones| F[Enviar invitación durante la visita de verificación]
-    E -->|No, envío de mensaje| G[Componer mensaje literal, añadir a la lista de espera de aprobación]
-    G --> H[Vista previa con ejemplos]
-    H --> I{¿Aprobación registrada?}
-    I -->|Sí| J[Revalidar y enviar una vez]
-    I -->|No| K[Dejar intacto para la próxima ejecución]
-    F --> L[Actualizar registro + informar conteos]
-    J --> L
-```
-
-### 2. LinkedIn Network Growth — Aceptaciones y Agradecimientos
-
-Haz crecer tu red en LinkedIn de forma controlada, para cualquier mercado o región objetivo: detecta quién aceptó una invitación, clasifícalo desde su perfil abierto y envía el mensaje de agradecimiento aprobado — solo tras una vista previa obligatoria. Tú defines la audiencia (reclutadores, pares de tu campo, consultorías, personas en tu ciudad objetivo); la skill impone los gates.
-
-**Flujo**
-
-1. **Verificar aceptaciones** — confirmar conexiones de 1er grado contra el registro; abrir cada perfil nuevo y guardar URL final, titular, rol, empresa y hora de verificación. Las personas fuera del registro se señalan, nunca reciben mensajes automáticamente.
-2. **Clasificar solo desde el perfil abierto** — Reclutador (rol claro de reclutamiento), Par (producto/agilidad/entrega) o Ambiguo (dirección de consultoría, RR. HH. poco claro, nombres compuestos). Sin perfil abierto no hay clasificación ni idioma asignado.
-3. **Vista previa obligatoria** — componer cada mensaje carácter por carácter desde el script aprobado (solo la sustitución del nombre), mostrar ejemplos, la lista completa de destinatarios con evidencia de clasificación y señalar los casos ambiguos.
-4. **Enviar con revalidación** — tras la aprobación registrada, reabrir cada perfil y volver a comprobar la clasificación contra el titular mostrado; las divergencias se retienen, no se envían. Componer con saltos de línea Shift+Enter, comparar contra la plantilla, enviar una vez, confirmar visiblemente.
-5. **Registrar, sincronizar, informar** — actualizar estados, sincronizar el panel e informar exactamente qué se envió, se retuvo o quedó esperando aprobación. Mensualmente: retirar invitaciones pendientes por más de 4 semanas.
-
-```mermaid
-flowchart TD
-    A[Barrido: comprobar invitaciones] --> B{¿Aceptado y en el registro?}
-    B -->|No| C[Señalar para decisión del usuario, no enviar nada]
-    B -->|Sí| D[Abrir perfil, guardar evidencia]
-    D --> E{¿Perfil abierto?}
-    E -->|No| F[Ambiguo en espera, sin idioma]
-    E -->|Sí| G[Clasificar: Reclutador / Par / Ambiguo]
-    G --> H[Componer mensaje literal desde el script]
-    H --> I[Vista previa: ejemplos + evidencia + señalamientos]
-    I --> J{¿Aprobación registrada?}
-    J -->|No| K[La lista de espera de aprobación pasa a la próxima ejecución]
-    J -->|Sí| L[Reabrir perfil, revalidar clasificación]
-    L --> M{¿La clasificación sigue coincidiendo?}
-    M -->|No| N[Retener persona, informar divergencia]
-    M -->|Sí| O[Enviar una vez, confirmar en la conversación]
-    O --> P[Actualizar registro, sincronizar panel, informar]
-```
-
-### 3. Candidatura por Correo con CV Adaptado
+### 1. Candidatura por Correo con CV Adaptado
 
 Candidaturas por correo con un flujo de aprobación en dos gates: el agente evalúa y adapta, yo apruebo el CV, luego apruebo el correo exacto, y solo entonces se envía algo.
 
@@ -129,7 +71,7 @@ flowchart TD
     L --> M[Registrar envío + sincronizar panel + confirmar]
 ```
 
-### 4. Gate de Comprable — Precio y Stock
+### 2. Gate de Comprable — Precio y Stock
 
 Un gate de verificación para investigación de compras y monitoreo de precios: un precio anunciado o una etiqueta "en stock" es un lead, no una oferta, hasta que cada comprobación pase en la misma pasada.
 
@@ -156,7 +98,7 @@ flowchart TD
 
 ## 🔌 Funciona con
 
-[Muse](https://muse.ai), el agente personal de IA de Meta. Cada skill se ejecuta con las conexiones que su flujo necesita — por ejemplo, tu proveedor de correo para candidaturas, o tu sesión de LinkedIn iniciada en el navegador de Muse para crecimiento de red. Las skills son playbooks en Markdown puro: no se necesita clave de API ni servicio externo para leerlas.
+[Muse](https://muse.ai), el agente personal de IA de Meta. Cada skill se ejecuta con las conexiones que su flujo necesita — por ejemplo, tu proveedor de correo para candidaturas. Las skills son playbooks en Markdown puro: no se necesita clave de API ni servicio externo para leerlas.
 
 ## 📦 Usa estas skills en tu propio Muse
 
@@ -168,7 +110,7 @@ Cada skill es una carpeta autocontenida (`SKILL.md` + `skill.yaml`). Instalar un
    ```
 2. **Añade la carpeta de la skill a tu Muse.** Copia la carpeta en tu directorio de skills personalizadas de Muse (`~/workspace/custom-skills/<skill-name>/`), o simplemente envía a tu Muse el enlace al `SKILL.md` de la skill y pide: *"Guarda esto como una skill personalizada para mí."* Muse lo almacenará y lo cargará cuando comience una tarea coincidente.
 3. **Crea tus propios archivos de trabajo.** Las skills hacen referencia a un registro (una fila por persona/candidatura/producto, con estados explícitos) y, donde aplica, a un script de mensaje aprobado. Pide a tu Muse que cree ambos desde la descripción de la skill, con tu audiencia, tus plantillas y tus reglas de aprobación.
-4. **Conecta lo que la skill necesita** — por ejemplo, tu proveedor de correo para candidaturas, o tu sesión de LinkedIn iniciada en el navegador de Muse para crecimiento de red.
+4. **Conecta lo que la skill necesita** — por ejemplo, tu proveedor de correo para candidaturas.
 5. **Ejecútala con los gates activados.** Empieza con un lote piloto pequeño, revisa la vista previa, aprueba explícitamente y solo entonces deja que envíe. Las ejecuciones programadas (barridos diarios, lotes semanales, monitoreo de precios) hacen referencia a la misma skill, así que cada ejecución sigue los mismos gates y el registro lleva el estado entre ejecuciones.
 
 Los patrones — verificación de enlaces, vista previa antes del envío, aprobaciones en dos gates, comprobaciones de comprable — se transfieren a cualquier automatización de agente que toque a otras personas o dinero. Adapta audiencia, plantillas y umbrales a tu contexto; mantén los gates.

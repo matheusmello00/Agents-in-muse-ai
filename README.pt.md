@@ -18,16 +18,16 @@
 
 ## 🧭 Comece pela automação de que você precisa
 
-Estas skills alimentam automações reais no meu dia a dia: construção de rede profissional no LinkedIn, candidaturas a vagas com CVs adaptados e monitoramento de preços para compras. Elas nasceram de falhas reais — links de perfil inválidos, uma mensagem enviada com texto inventado, uma "oferta" que não era comprável — e cada uma codifica a correção como regra permanente.
+Estas skills alimentam automações reais no meu dia a dia: candidaturas a vagas com CVs adaptados e monitoramento de preços para compras. Elas nasceram de falhas reais — links de perfil inválidos, uma mensagem enviada com texto inventado, uma "oferta" que não era comprável — e cada uma codifica a correção como regra permanente.
 
 | Skill | O que faz | App |
 | --- | --- | --- |
-| [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Outreach recorrente em rede profissional com links verificados, prévia antes do envio e autorizações permanentes de lote | LinkedIn |
-| [`linkedin_network_growth`](skills/linkedin_network_growth/SKILL.md) | Cresça sua rede no LinkedIn: varreduras de aceitações com classificação baseada em evidências, prévia obrigatória, revalidação no envio | LinkedIn |
 | [`job_application_tailored_cv`](skills/job_application_tailored_cv/SKILL.md) | Candidaturas por e-mail: avaliação recrutador+ATS, adaptação honesta do CV, dois gates de aprovação antes do envio | E-mail |
 | [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Gate de verificação de preço/estoque: comprável, escopo de estoque, variante exata e total real antes de chamar algo de oferta | Muse |
 
 Cada pasta de skill contém um `SKILL.md` (o playbook que o agente segue) e um `skill.yaml` (metadados: nome, título, descrição, categoria).
+
+> **Procurando as automações de LinkedIn?** Crescimento de rede, agradecimentos pós-aceitação, aniversários, monitor de vagas, conteúdo semanal e auditoria de perfil mudaram para um repositório próprio, como automações completas com skills embutidas que também correm no Manus, Grok Bot, Claude, Gemini e mais: **[Linkedin-automations](https://github.com/matheusmello00/Linkedin-automations)**.
 
 ## 🧱 Princípios de design
 
@@ -42,65 +42,7 @@ Toda skill deste repositório segue os mesmos princípios:
 
 ## 🛠️ As skills em detalhe
 
-### 1. Gated Network Outreach
-
-Roda varreduras recorrentes de outreach em redes profissionais (LinkedIn) sem nunca enviar a mensagem errada para a pessoa errada.
-
-**Fluxo**
-
-1. **Verificar e salvar cada link** — abrir o perfil, confirmar nome/cargo exibidos, copiar a URL final da barra de endereços após redirecionamentos, reabri-la para confirmar a mesma pessoa e salvá-la com fonte e timestamp. Hrefs de resultados de busca não abertos e slugs adivinhados nunca são usados.
-2. **Registro como máquina de estados** — uma linha por pessoa (`candidate → verified → awaiting approval → approved → sent / blocked`). Ausência de marcador de enviado nunca significa "enviável".
-3. **Prévia antes do envio** — varreduras agendadas verificam, compõem as mensagens exatas a partir do script aprovado e reportam exemplos para aprovação. Lotes de convites podem rodar sob uma *autorização permanente registrada* nomeando critérios, tamanho do lote e política de nota.
-4. **Enviar exatamente uma vez** — comparar contra o script caractere por caractere, contar pendentes antes/depois, parar imediatamente em qualquer limite da plataforma e reportar enviados / aguardando / bloqueados separadamente.
-
-```mermaid
-flowchart TD
-    A[Encontrar candidato] --> B[Abrir perfil e verificar nome + cargo]
-    B --> C[Copiar URL final, reabrir para confirmar]
-    C --> D[Salvar no registro com evidência]
-    D --> E{A autorização permanente de lote cobre esta pessoa?}
-    E -->|Sim, lote de convites| F[Enviar convite durante a visita de verificação]
-    E -->|Não, envio de mensagem| G[Compor mensagem literal, adicionar à lista de aguardando aprovação]
-    G --> H[Prévia com exemplos]
-    H --> I{Aprovação registrada?}
-    I -->|Sim| J[Revalidar e enviar uma vez]
-    I -->|Não| K[Deixar intacto para a próxima execução]
-    F --> L[Atualizar registro + reportar contagens]
-    J --> L
-```
-
-### 2. LinkedIn Network Growth — Aceitações e Agradecimentos
-
-Cresça sua rede no LinkedIn de forma controlada, para qualquer mercado ou região-alvo: detecte quem aceitou um convite, classifique a partir do perfil aberto e envie a mensagem de agradecimento aprovada — somente após uma prévia obrigatória. Você define o público (recrutadores, pares da sua área, consultorias, pessoas na sua cidade-alvo); a skill impõe os gates.
-
-**Fluxo**
-
-1. **Verificar aceitações** — confirmar conexões de 1º grau contra o registro; abrir cada novo perfil e salvar URL final, headline, cargo, empresa e horário de verificação. Pessoas fora do registro são sinalizadas, nunca recebem mensagem automaticamente.
-2. **Classificar apenas a partir do perfil aberto** — Recrutador (cargo claro de recrutamento), Par (produto/agilidade/delivery) ou Ambíguo (gestão de consultoria, RH pouco claro, nomes compostos). Sem perfil aberto, não há classificação nem idioma atribuído.
-3. **Prévia obrigatória** — compor cada mensagem caractere por caractere a partir do script aprovado (apenas a substituição do primeiro nome), mostrar exemplos, a lista completa de destinatários com evidência de classificação e sinalizar casos ambíguos.
-4. **Enviar com revalidação** — após aprovação registrada, reabrir cada perfil e reconferir a classificação contra o headline exibido; divergências são retidas, não enviadas. Compor com quebras de linha via Shift+Enter, comparar contra o template, enviar uma vez, confirmar visivelmente.
-5. **Registrar, sincronizar, reportar** — atualizar estados, sincronizar o dashboard e reportar exatamente o que foi enviado, retido ou deixado aguardando aprovação. Mensalmente: retirar convites pendentes há mais de 4 semanas.
-
-```mermaid
-flowchart TD
-    A[Varredura: checar convites] --> B{Aceito e no registro?}
-    B -->|Não| C[Sinalizar para decisão do usuário, não enviar nada]
-    B -->|Sim| D[Abrir perfil, salvar evidência]
-    D --> E{Perfil aberto?}
-    E -->|Não| F[Ambíguo em espera, sem idioma]
-    E -->|Sim| G[Classificar: Recrutador / Par / Ambíguo]
-    G --> H[Compor mensagem literal a partir do script]
-    H --> I[Prévia: exemplos + evidências + sinalizações]
-    I --> J{Aprovação registrada?}
-    J -->|Não| K[Lista de aguardando aprovação segue para a próxima execução]
-    J -->|Sim| L[Reabrir perfil, revalidar classificação]
-    L --> M{A classificação ainda confere?}
-    M -->|Não| N[Reter pessoa, reportar divergência]
-    M -->|Sim| O[Enviar uma vez, confirmar na conversa]
-    O --> P[Atualizar registro, sincronizar dashboard, reportar]
-```
-
-### 3. Candidatura por E-mail com CV Adaptado
+### 1. Candidatura por E-mail com CV Adaptado
 
 Candidaturas por e-mail com fluxo de aprovação em dois gates: o agente avalia e adapta, eu aprovo o CV, depois aprovo o e-mail exato, e só então algo é enviado.
 
@@ -129,7 +71,7 @@ flowchart TD
     L --> M[Registrar envio + sincronizar dashboard + confirmar]
 ```
 
-### 4. Gate de Comprável — Preço e Estoque
+### 2. Gate de Comprável — Preço e Estoque
 
 Um gate de verificação para pesquisa de compras e monitoramento de preços: um preço anunciado ou um rótulo "em estoque" é um lead, não uma oferta, até que cada checagem passe na mesma passagem.
 
@@ -156,7 +98,7 @@ flowchart TD
 
 ## 🔌 Funciona com
 
-[Muse](https://muse.ai), o agente pessoal de IA da Meta. Cada skill roda com as conexões que seu fluxo precisa — por exemplo, seu provedor de e-mail para candidaturas, ou sua sessão do LinkedIn logada no navegador do Muse para crescimento de rede. As skills são playbooks em Markdown puro: nenhuma chave de API ou serviço externo é necessário para lê-las.
+[Muse](https://muse.ai), o agente pessoal de IA da Meta. Cada skill roda com as conexões que seu fluxo precisa — por exemplo, seu provedor de e-mail para candidaturas. As skills são playbooks em Markdown puro: nenhuma chave de API ou serviço externo é necessário para lê-las.
 
 ## 📦 Use estas skills no seu próprio Muse
 
@@ -168,7 +110,7 @@ Cada skill é uma pasta autossuficiente (`SKILL.md` + `skill.yaml`). Instalar um
    ```
 2. **Adicione a pasta da skill ao seu Muse.** Copie a pasta para o seu diretório de skills personalizadas do Muse (`~/workspace/custom-skills/<skill-name>/`), ou simplesmente envie ao seu Muse o link para o `SKILL.md` da skill e peça: *"Salve isto como uma skill personalizada para mim."* O Muse a guardará e carregará sempre que uma tarefa correspondente começar.
 3. **Crie seus próprios arquivos de trabalho.** As skills referenciam um registro (uma linha por pessoa/candidatura/produto, com estados explícitos) e, onde relevante, um script de mensagem aprovado. Peça ao seu Muse para criar ambos a partir da descrição da skill, com seu público, seus templates e suas regras de aprovação.
-4. **Conecte o que a skill precisa** — por exemplo, seu provedor de e-mail para candidaturas, ou sua sessão do LinkedIn logada no navegador do Muse para crescimento de rede.
+4. **Conecte o que a skill precisa** — por exemplo, seu provedor de e-mail para candidaturas.
 5. **Rode com os gates ligados.** Comece com um lote piloto pequeno, revise a prévia, aprove explicitamente e só então deixe enviar. Execuções agendadas (varreduras diárias, lotes semanais, monitoramento de preços) referenciam a mesma skill, então cada execução segue os mesmos gates e o registro carrega o estado entre execuções.
 
 Os padrões — verificação de links, prévia antes do envio, aprovações em dois gates, checagens de comprável — se transferem para qualquer automação de agente que toque outras pessoas ou dinheiro. Adapte público, templates e limiares ao seu contexto; mantenha os gates.

@@ -18,16 +18,16 @@
 
 ## 🧭 Start with the automation you need
 
-These skills power real automations in my daily life: a professional-network build on LinkedIn, job applications with tailored CVs, and price monitoring for purchases. They were born from real failures — invalid profile links, a message sent with invented wording, a "deal" that turned out not to be buyable — and each one encodes the fix as a permanent rule.
+These skills power real automations in my daily life: job applications with tailored CVs and price monitoring for purchases. They were born from real failures — invalid profile links, a message sent with invented wording, a "deal" that turned out not to be buyable — and each one encodes the fix as a permanent rule.
 
 | Skill | What it does | App |
 | --- | --- | --- |
-| [`gated_network_outreach`](skills/gated_network_outreach/SKILL.md) | Recurring professional-network outreach with verified links, preview-before-send, and standing batch authorizations | LinkedIn |
-| [`linkedin_network_growth`](skills/linkedin_network_growth/SKILL.md) | Grow your LinkedIn network: acceptance sweeps with evidence-based classification, mandatory preview, revalidation at send time | LinkedIn |
 | [`job_application_tailored_cv`](skills/job_application_tailored_cv/SKILL.md) | Job applications by email: recruiter+ATS evaluation, honest CV tailoring, two approval gates before sending | E-mail |
 | [`price_stock_buyability_gate`](skills/price_stock_buyability_gate/SKILL.md) | Price/stock verification gate: buyability, stock scope, exact variant, and true total before calling anything a deal | Muse |
 
 Each skill folder contains a `SKILL.md` (the playbook the agent follows) and a `skill.yaml` (metadata: name, title, description, category).
+
+> **Looking for the LinkedIn automations?** Network growth, acceptance thank-yous, occasion greetings, job monitoring, weekly content, and profile audits moved to their own repository, as complete automations with embedded skills that also run on Manus, Grok Bot, Claude, Gemini, and more: **[Linkedin-automations](https://github.com/matheusmello00/Linkedin-automations)**.
 
 ## 🧱 Design principles
 
@@ -42,65 +42,7 @@ Every skill in this repository follows the same principles:
 
 ## 🛠️ The skills in detail
 
-### 1. Gated Network Outreach
-
-Runs recurring outreach sweeps on professional networks (LinkedIn) without ever sending the wrong message to the wrong person.
-
-**Workflow**
-
-1. **Verify and save every link** — open the profile, confirm displayed name/role, copy the final address-bar URL after redirects, reopen it to confirm the same person, and save it with source and timestamp. Unopened search-result hrefs and guessed slugs are never used.
-2. **Register as state machine** — one row per person (`candidate → verified → awaiting approval → approved → sent / blocked`). Absence of a sent marker never means "sendable".
-3. **Preview before send** — scheduled sweeps verify, compose the exact messages from the approved script, and report examples for approval. Invite batches may run under a *standing recorded authorization* naming criteria, batch size, and note policy.
-4. **Send exactly once** — compare against the script character-for-character, count pendings before/after, stop immediately on any platform limit, and report sent / awaiting / blocked separately.
-
-```mermaid
-flowchart TD
-    A[Find candidate] --> B[Open profile and verify name + role]
-    B --> C[Copy final URL, reopen to confirm]
-    C --> D[Save to register with evidence]
-    D --> E{Standing batch authorization covers this person?}
-    E -->|Yes, invite batch| F[Send invite during verification visit]
-    E -->|No, message send| G[Compose literal message, add to awaiting-approval list]
-    G --> H[Preview with examples]
-    H --> I{Recorded approval?}
-    I -->|Yes| J[Revalidate and send once]
-    I -->|No| K[Leave untouched for next run]
-    F --> L[Update register + report counts]
-    J --> L
-```
-
-### 2. LinkedIn Network Growth — Acceptances and Thank-Yous
-
-Grow your LinkedIn network in a controlled way, for any target market or region: detect who accepted an invitation, classify them from their opened profile, and send the approved thank-you message — only after a mandatory preview. You define the audience (recruiters, peers in your field, consultancies, people in your target city); the skill enforces the gates.
-
-**Workflow**
-
-1. **Verify acceptances** — confirm 1st-degree connections against the register; open each new profile and save final URL, headline, role, company, and verification time. People outside the register are flagged, never messaged automatically.
-2. **Classify from the opened profile only** — Recruiter (clear recruiting role), Peer (product/agility/delivery), or Ambiguous (consultancy management, unclear HR, compound names). No opened profile means no classification and no language assigned.
-3. **Mandatory preview** — compose each message character-for-character from the approved script (only the first-name substitution), show examples, the full recipient list with classification evidence, and flag ambiguous cases.
-4. **Send with revalidation** — after recorded approval, reopen each profile and re-check classification against the displayed headline; divergences are held, not sent. Compose with Shift+Enter line breaks, compare against the template, send once, confirm visibly.
-5. **Register, sync, report** — update states, sync the dashboard, and report exactly what was sent, held, or left awaiting approval. Monthly: withdraw invites pending over 4 weeks.
-
-```mermaid
-flowchart TD
-    A[Sweep: check invitations] --> B{Accepted and in register?}
-    B -->|No| C[Flag for user decision, send nothing]
-    B -->|Yes| D[Open profile, save evidence]
-    D --> E{Profile opened?}
-    E -->|No| F[Ambiguous on hold, no language]
-    E -->|Yes| G[Classify: Recruiter / Peer / Ambiguous]
-    G --> H[Compose literal message from script]
-    H --> I[Preview: examples + evidence + flags]
-    I --> J{Recorded approval?}
-    J -->|No| K[Awaiting-approval list carries to next run]
-    J -->|Yes| L[Reopen profile, revalidate classification]
-    L --> M{Classification still matches?}
-    M -->|No| N[Hold person, report divergence]
-    M -->|Yes| O[Send once, confirm in conversation]
-    O --> P[Update register, sync dashboard, report]
-```
-
-### 3. Job Application by Email with a Tailored CV
+### 1. Job Application by Email with a Tailored CV
 
 Job applications by email with a two-gate approval workflow: the agent evaluates and tailors, I approve the CV, then approve the exact email, and only then does anything get sent.
 
@@ -129,7 +71,7 @@ flowchart TD
     L --> M[Register send + sync dashboard + confirm]
 ```
 
-### 4. Price and Stock Buyability Gate
+### 2. Price and Stock Buyability Gate
 
 A verification gate for shopping research and price watches: a stated price or "in stock" label is a lead, not a deal, until every check passes in the same pass.
 
@@ -156,7 +98,7 @@ flowchart TD
 
 ## 🔌 Works with
 
-[Muse](https://muse.ai), Meta's personal AI agent. Each skill runs with the connections its workflow needs — for example your email provider for job applications, or your signed-in LinkedIn session in the Muse browser for network growth. The skills are plain Markdown playbooks: no API key or external service is needed to read them.
+[Muse](https://muse.ai), Meta's personal AI agent. Each skill runs with the connections its workflow needs — for example your email provider for job applications. The skills are plain Markdown playbooks: no API key or external service is needed to read them.
 
 ## 📦 Use these skills in your own Muse
 
@@ -168,7 +110,7 @@ Each skill is a self-contained folder (`SKILL.md` + `skill.yaml`). Installing on
    ```
 2. **Add the skill folder to your Muse.** Either copy the folder into your Muse custom-skills directory (`~/workspace/custom-skills/<skill-name>/`), or simply send your Muse the link to the skill's `SKILL.md` and ask: *"Save this as a custom skill for me."* Muse will store it and load it whenever a matching task starts.
 3. **Create your own working files.** The skills reference a register (one row per person/application/product, with explicit states) and, where relevant, an approved message script. Ask your Muse to create both from the skill's description, with your audience, your templates, and your approval rules.
-4. **Connect what the skill needs** — for example your email provider for job applications, or your signed-in LinkedIn session in the Muse browser for network growth.
+4. **Connect what the skill needs** — for example your email provider for job applications.
 5. **Run it with the gates on.** Start with a small pilot batch, review the preview, approve explicitly, and only then let it send. Scheduled runs (daily sweeps, weekly batches, price watches) reference the same skill, so every run follows the same gates and the register carries state between runs.
 
 The patterns — link verification, preview-before-send, two-gate approvals, buyability checks — transfer to any agent automation that touches other people or money. Adapt the audience, templates, and thresholds to your context; keep the gates.
